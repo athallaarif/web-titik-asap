@@ -1,0 +1,480 @@
+{
+  "districts": [
+    {
+      "name": "Aimas",
+      "district_code": "96.01.05",
+      "pop_est": 37039,
+      "valid_pixels": 3424,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -0.9988142429999698,
+        131.42771686153617
+      ]
+    },
+    {
+      "name": "Bagun",
+      "district_code": "96.01.19",
+      "pop_est": 224,
+      "valid_pixels": 58,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.2751384634999567,
+        131.6135575634804
+      ]
+    },
+    {
+      "name": "Beraur",
+      "district_code": "96.01.02",
+      "pop_est": 444,
+      "valid_pixels": 173,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.2998155129999418,
+        131.71426234160015
+      ]
+    },
+    {
+      "name": "Botain",
+      "district_code": "96.01.29",
+      "pop_est": 255,
+      "valid_pixels": 84,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.4519915799999694,
+        131.5326524030565
+      ]
+    },
+    {
+      "name": "Buk",
+      "district_code": "96.01.22",
+      "pop_est": 255,
+      "valid_pixels": 85,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.3875034809999534,
+        131.78165899571147
+      ]
+    },
+    {
+      "name": "Hobard",
+      "district_code": "96.01.27",
+      "pop_est": 16,
+      "valid_pixels": 5,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.2894691359999513,
+        131.82122981329695
+      ]
+    },
+    {
+      "name": "Klabot",
+      "district_code": "96.01.11",
+      "pop_est": 219,
+      "valid_pixels": 74,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.3364134709999576,
+        131.82433958355716
+      ]
+    },
+    {
+      "name": "Klamono",
+      "district_code": "96.01.06",
+      "pop_est": 3454,
+      "valid_pixels": 874,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.1110913969999672,
+        131.43330233579326
+      ]
+    },
+    {
+      "name": "Klasafet",
+      "district_code": "96.01.26",
+      "pop_est": 2417,
+      "valid_pixels": 692,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.1365170989999456,
+        131.5473774708613
+      ]
+    },
+    {
+      "name": "Klaso",
+      "district_code": "96.01.16",
+      "pop_est": 12,
+      "valid_pixels": 15,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -0.8195576899999537,
+        131.79051729230824
+      ]
+    },
+    {
+      "name": "Klawak",
+      "district_code": "96.01.12",
+      "pop_est": 238,
+      "valid_pixels": 80,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.2131921689999388,
+        131.80944123108054
+      ]
+    },
+    {
+      "name": "Klayili",
+      "district_code": "96.01.15",
+      "pop_est": 342,
+      "valid_pixels": 151,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -0.928349115499941,
+        131.5626322921949
+      ]
+    },
+    {
+      "name": "Konhir",
+      "district_code": "96.01.25",
+      "pop_est": 236,
+      "valid_pixels": 87,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.1693315209999469,
+        131.75298887319093
+      ]
+    },
+    {
+      "name": "Makbon",
+      "district_code": "96.01.01",
+      "pop_est": 1828,
+      "valid_pixels": 639,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -0.8140688564999721,
+        131.50382304199337
+      ]
+    },
+    {
+      "name": "Malabotom",
+      "district_code": "96.01.24",
+      "pop_est": 862,
+      "valid_pixels": 300,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.1839327139999511,
+        131.439642831904
+      ]
+    },
+    {
+      "name": "Mariat",
+      "district_code": "96.01.14",
+      "pop_est": 17383,
+      "valid_pixels": 1884,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.0127845939999531,
+        131.34067646754457
+      ]
+    },
+    {
+      "name": "Maudus",
+      "district_code": "96.01.13",
+      "pop_est": 394,
+      "valid_pixels": 147,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -0.9643638759999646,
+        132.04914016468308
+      ]
+    },
+    {
+      "name": "Mayamuk",
+      "district_code": "96.01.09",
+      "pop_est": 11901,
+      "valid_pixels": 1780,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.0558158014999606,
+        131.31825985564447
+      ]
+    },
+    {
+      "name": "Moisegen",
+      "district_code": "96.01.17",
+      "pop_est": 3157,
+      "valid_pixels": 846,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.2830826784999658,
+        131.25493914766497
+      ]
+    },
+    {
+      "name": "Salawati",
+      "district_code": "96.01.03",
+      "pop_est": 10827,
+      "valid_pixels": 1739,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.1645574184999532,
+        131.30681600455898
+      ]
+    },
+    {
+      "name": "Salawati Selatan",
+      "district_code": "96.01.10",
+      "pop_est": 544,
+      "valid_pixels": 136,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.1911891484999444,
+        130.85344450734692
+      ]
+    },
+    {
+      "name": "Salawati Tengah",
+      "district_code": "96.01.28",
+      "pop_est": 2063,
+      "valid_pixels": 401,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.26116088699996,
+        130.96332834816377
+      ]
+    },
+    {
+      "name": "Sayosa",
+      "district_code": "96.01.07",
+      "pop_est": 817,
+      "valid_pixels": 343,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.0477361224999697,
+        131.7038821422256
+      ]
+    },
+    {
+      "name": "Sayosa Timur",
+      "district_code": "96.01.30",
+      "pop_est": 216,
+      "valid_pixels": 126,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -0.9714642644999572,
+        131.86859936231468
+      ]
+    },
+    {
+      "name": "Seget",
+      "district_code": "96.01.04",
+      "pop_est": 3147,
+      "valid_pixels": 709,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.3517839444999709,
+        131.09955728708348
+      ]
+    },
+    {
+      "name": "Segun",
+      "district_code": "96.01.08",
+      "pop_est": 1572,
+      "valid_pixels": 559,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.3544623099999455,
+        131.42135211309454
+      ]
+    },
+    {
+      "name": "Sorong",
+      "district_code": "96.01.18",
+      "pop_est": 2091,
+      "valid_pixels": 305,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -0.9342815269999392,
+        131.4244780530737
+      ]
+    },
+    {
+      "name": "Sunook",
+      "district_code": "96.01.21",
+      "pop_est": 130,
+      "valid_pixels": 40,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.0021141044999524,
+        132.17743892204788
+      ]
+    },
+    {
+      "name": "Wemak",
+      "district_code": "96.01.20",
+      "pop_est": 521,
+      "valid_pixels": 159,
+      "parent_code": "96.01",
+      "parent_name": "Kabupaten Sorong",
+      "label_point": [
+        -1.1172297074999449,
+        131.81290614402604
+      ]
+    },
+    {
+      "name": "Klaurung",
+      "district_code": "96.71.08",
+      "pop_est": 17432,
+      "valid_pixels": 763,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.9157110454999611,
+        131.365082449552
+      ]
+    },
+    {
+      "name": "Maladum Mes",
+      "district_code": "96.71.10",
+      "pop_est": 8237,
+      "valid_pixels": 595,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.8166176084999393,
+        131.29419924340326
+      ]
+    },
+    {
+      "name": "Malaimsimsa",
+      "district_code": "96.71.09",
+      "pop_est": 32699,
+      "valid_pixels": 429,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.8430382864999615,
+        131.3401546189741
+      ]
+    },
+    {
+      "name": "Sorong",
+      "district_code": "96.71.01",
+      "pop_est": 19161,
+      "valid_pixels": 253,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.8755431184999338,
+        131.27955126213993
+      ]
+    },
+    {
+      "name": "Sorong Barat",
+      "district_code": "96.71.03",
+      "pop_est": 23936,
+      "valid_pixels": 436,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.8476599619999377,
+        131.26634039296272
+      ]
+    },
+    {
+      "name": "Sorong Kepulauan",
+      "district_code": "96.71.04",
+      "pop_est": 3967,
+      "valid_pixels": 197,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.8905865329999756,
+        131.1989006442608
+      ]
+    },
+    {
+      "name": "Sorong Kota",
+      "district_code": "96.71.07",
+      "pop_est": 22665,
+      "valid_pixels": 292,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.8723580049999384,
+        131.25578001423412
+      ]
+    },
+    {
+      "name": "Sorong Manoi",
+      "district_code": "96.71.06",
+      "pop_est": 40592,
+      "valid_pixels": 606,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.89059328649995,
+        131.29317951482915
+      ]
+    },
+    {
+      "name": "Sorong Timur",
+      "district_code": "96.71.02",
+      "pop_est": 43188,
+      "valid_pixels": 750,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.9051867454999751,
+        131.30689238949805
+      ]
+    },
+    {
+      "name": "Sorong Utara",
+      "district_code": "96.71.05",
+      "pop_est": 42402,
+      "valid_pixels": 926,
+      "parent_code": "96.71",
+      "parent_name": "Kota Sorong",
+      "label_point": [
+        -0.8657191909999256,
+        131.34106247254587
+      ]
+    }
+  ],
+  "crs": "EPSG:4326",
+  "source": "WorldPop_PBD_2026_100m_clip.tif (zonal sum terhadap batas distrik BIG)",
+  "version": 1,
+  "totals": {
+    "kota_sorong": 254279,
+    "total": 356883,
+    "kabupaten_sorong": 102604
+  }
+}
