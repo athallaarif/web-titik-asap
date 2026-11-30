@@ -1,0 +1,385 @@
+{
+  "scale": {
+    "max": 1.69852e-10,
+    "min": 2.13e-13,
+    "unit": "sebaran asap relatif (unit/m3)"
+  },
+  "version": 1,
+  "palette": "sagu-bara-smoke-v1",
+  "rasters": [
+    {
+      "coverage": "partial",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "date": "2026-10-02",
+      "steps": 3,
+      "interval": "HYSPLIT \u2013 uji satu titik Sorong",
+      "file": "hysplit_uji_1titik_2026-10-02.png"
+    },
+    {
+      "coverage": "partial",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-09-21",
+      "steps": 7,
+      "file": "hysplit_harian_2026-09-21.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-09-22",
+      "steps": 8,
+      "file": "hysplit_harian_2026-09-22.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-09-23",
+      "steps": 8,
+      "file": "hysplit_harian_2026-09-23.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-09-24",
+      "steps": 8,
+      "file": "hysplit_harian_2026-09-24.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-09-25",
+      "steps": 8,
+      "file": "hysplit_harian_2026-09-25.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-09-26",
+      "steps": 8,
+      "file": "hysplit_harian_2026-09-26.png"
+    },
+    {
+      "coverage": "full_zero",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": false,
+      "date": "2026-09-27",
+      "steps": 8,
+      "file": "hysplit_harian_2026-09-27.png"
+    },
+    {
+      "coverage": "full_zero",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": false,
+      "date": "2026-09-28",
+      "steps": 8,
+      "file": "hysplit_harian_2026-09-28.png"
+    },
+    {
+      "coverage": "full_zero",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": false,
+      "date": "2026-09-29",
+      "steps": 8,
+      "file": "hysplit_harian_2026-09-29.png"
+    },
+    {
+      "coverage": "full_zero",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": false,
+      "date": "2026-09-30",
+      "steps": 8,
+      "file": "hysplit_harian_2026-09-30.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-01",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-01.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-02",
+      "steps": 8,
+      "interval": "Sebaran asap relatif harian (semua titik AOI)",
+      "file": "hysplit_harian_2026-10-02.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-03",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-03.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-04",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-04.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-05",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-05.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-06",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-06.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-07",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-07.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-08",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-08.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-09",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-09.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-10",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-10.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-11",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-11.png"
+    },
+    {
+      "coverage": "full",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": true,
+      "date": "2026-10-12",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-12.png"
+    },
+    {
+      "coverage": "full_zero",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": false,
+      "date": "2026-10-13",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-13.png"
+    },
+    {
+      "coverage": "full_zero",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": false,
+      "date": "2026-10-14",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-14.png"
+    },
+    {
+      "coverage": "full_zero",
+      "nodataTransparent": true,
+      "bounds": [
+        -1.9,
+        130.35,
+        -0.45,
+        132.5
+      ],
+      "hasPlume": false,
+      "date": "2026-10-15",
+      "steps": 8,
+      "file": "hysplit_harian_2026-10-15.png"
+    }
+  ],
+  "crs": "EPSG:4326",
+  "label": "sebaran asap relatif",
+  "assumptions": {
+    "max_particle_age_hr": 72,
+    "emission_rate": "FRP relatif per titik VIIRS dalam AOI Sorong (134 titik)",
+    "meteorology": "6 file GDAS1 berurutan (15 Sep - 21 Okt 2026 UTC)",
+    "release_height_m_agl": 100.0,
+    "release_duration_hr": 3
+  }
+}
