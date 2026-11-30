@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jejak Asap Sorong | Pemodelan Sebaran Asap Karhutla & Dampak (Kota & Kab. Sorong)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <script src="vendor/leaflet/leaflet.min.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome untuk Ikon Geospasial & Fasilitas -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="tampilan.css">
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen flex flex-col select-none">
+
+    <!-- ==================== 1. HEADER BAR ==================== -->
+    <header class="h-14 bg-slate-900/95 border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between z-30 shadow-lg shrink-0">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3">
+            <button id="toggle-left-sidebar" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Buka/Tutup Panel Kontrol">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-md shadow-orange-500/20">
+                    <i class="fas fa-smog text-white text-sm"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-sm sm:text-base tracking-tight text-white">Fokus Titik Asap · Papua Barat Daya</h1>
+                        <span class="hidden md:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/30">
+                            PjBL SIG 2026 • GD4103 ITB
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Kelompok 6 • K-02 (Teknik Geodesi & Geomatika ITB)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Navigation & Methodology Modal Trigger -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <label class="sr-only" for="app-mode-select">Mode tampilan peta</label>
+            <select id="app-mode-select" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:border-teal-500">
+                <option value="daily" selected>Sebaran Harian (HYSPLIT &amp; FIRMS)</option>
+                <option value="manual">Simulasi Skenario</option>
+            </select>
+            <!-- Filter Wilayah Cepat -->
+            <div class="relative">
+                <select id="region-filter" class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 pr-7 focus:outline-none focus:border-teal-500 cursor-pointer">
+                    <option value="all" selected>Kota Sorong + Kabupaten Sorong</option>
+                    <option value="all_download">Seluruh area unduhan FIRMS</option>
+                    <option value="kota_sorong">🏙️ Kota Sorong</option>
+                    <option value="kabupaten_sorong">🌿 Kabupaten Sorong</option>
+                    <optgroup id="district-filter-options" label="Distrik"></optgroup>
+                </select>
+            </div>
+
+            <!-- Tombol Metodologi -->
+            <button id="open-methodology-btn" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-teal-400 px-3 py-2 rounded-lg transition">
+                <i class="fas fa-book-open"></i>
+                <span class="hidden md:inline">Metodologi</span>
+            </button>
+
+            <!-- Toggle Right Sidebar (Mobile/Tablet) -->
+            <button id="toggle-right-sidebar" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition xl:hidden" title="Statistik Dampak">
+                <i class="fas fa-chart-bar"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="flex-1 flex relative overflow-hidden">
+
+        <!-- ==================== 2. LEFT SIDEBAR (LAYER & SIMULASI ON-THE-FLY) ==================== -->
+        <aside id="left-sidebar" class="w-80 sm:w-85 bg-slate-900/95 backdrop-blur-md border-r border-slate-800 flex flex-col z-20 transition-all duration-300 absolute md:relative h-full">
+            <!-- Tabs Header -->
+            <div id="left-tabs-header" class="grid grid-cols-2 border-b border-slate-800 p-1.5 gap-1 bg-slate-950/50 shrink-0">
+                <button id="tab-btn-layers" class="tab-btn active py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-teal-600 text-white shadow">
+                    <i class="fas fa-layer-group"></i> Data dan Layer
+                </button>
+                <button id="tab-btn-sim" class="tab-btn py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <i class="fas fa-sliders-h"></i> Simulasi
+                </button>
+            </div>
+
+            <section id="daily-source-panel" class="hidden shrink-0 mx-3 mt-3 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-[11px]">
+                <h3 class="font-semibold text-amber-300 mb-1">Perkembangan Harian · WIT</h3>
+                <p id="daily-auto-source-status" class="text-slate-300 leading-snug">Memuat data hotspot terverifikasi…</p>
+                <label class="flex items-center gap-2 text-slate-200 mt-2">
+                    <input id="daily-hotspots-toggle" type="checkbox" checked class="accent-orange-500">
+                    Tampilkan simbol hotspot
+                </label>
+                <div class="mt-2 border-t border-amber-500/20 pt-2">
+                    <label for="daily-smoke-method" class="block text-slate-300 mb-1">Visualisasi asap harian</label>
+                    <select id="daily-smoke-method" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-slate-100">
+                        <option value="hysplit" selected>Hasil HYSPLIT</option>
+                        <option value="simulation">Simulasi ilustratif dari hotspot harian</option>
+                    </select>
+                    <p id="daily-smoke-status" class="text-[10px] text-amber-200 mt-1.5 leading-snug" role="status">Memeriksa ketersediaan model…</p>
+                    <label id="daily-hysplit-time-container" class="hidden text-slate-300 mt-2">
+                        Interval HYSPLIT (WIT)
+                        <select id="daily-hysplit-time" class="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 mt-1 text-slate-100"></select>
+                    </label>
+                    <label class="flex items-center gap-2 text-slate-200 mt-2">
+                        <input id="daily-smoke-toggle" type="checkbox" checked class="accent-orange-500">
+                        Tampilkan gradasi asap
+                    </label>
+                    <div class="flex justify-between text-[10px] text-slate-400 mt-2">
+                        <label for="daily-opacity-slider">Transparansi gradasi</label>
+                        <span id="daily-opacity-value">65%</span>
+                    </div>
+                    <input id="daily-opacity-slider" type="range" min="10" max="95" value="65" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                </div>
+            </section>
+
+            <!-- TAB 1: MANAJEMEN 3 KELOMPOK LAYER WAJIB KAK -->
+            <div id="tab-content-layers" class="flex-1 overflow-y-auto p-4 space-y-4">
+                
+                <!-- Kelompok Layer 1: Parameter Masukan Model -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
+                            <i class="fas fa-fire"></i> 1. Parameter Masukan
+                        </span>
+                        <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Input</span>
+                    </div>
+                    <div class="space-y-2.5 text-xs">
+                        <label class="manual-only-layer flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-hotspots" checked class="rounded border-slate-600 text-orange-500 focus:ring-0 bg-slate-800">
+                                Sumber api skenario manual
+                            </span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-firms-hotspots" checked class="rounded border-slate-600 text-orange-500 focus:ring-0 bg-slate-800">
+                                Hotspot satelit FIRMS
+                            </span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-orange-300 border border-orange-700 inline-block"></span>
+                        </label>
+                        <p id="firms-summary-status" class="text-[10px] text-slate-500 pl-6" role="status">Memuat titik FIRMS…</p>
+                        <label class="manual-only-layer flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-burned" checked class="rounded border-slate-600 text-orange-500 focus:ring-0 bg-slate-800">
+                                Area Terbakar (MCD64A1)
+                            </span>
+                            <span class="w-2.5 h-2.5 rounded-sm bg-amber-800 border border-amber-500 inline-block"></span>
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-wind" checked class="rounded border-slate-600 text-orange-500 focus:ring-0 bg-slate-800">
+                                <span id="wind-layer-label">Angin skenario</span>
+                            </span>
+                            <i class="fas fa-location-arrow text-cyan-400 text-[10px]"></i>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Kelompok Layer 2: Hasil Model & Validasi -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-teal-400 flex items-center gap-1.5">
+                            <i class="fas fa-smog"></i> 2. Hasil Model & Validasi
+                        </span>
+                        <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Output</span>
+                    </div>
+                    <div class="space-y-2.5 text-xs">
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-plume" checked class="rounded border-slate-600 text-teal-500 focus:ring-0 bg-slate-800">
+                                <span id="plume-layer-label">Sebaran asap aktif</span>
+                            </span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-red-500 to-yellow-400 inline-block"></span>
+                        </label>
+                        
+                        <!-- Opacity Slider untuk Plume Asap -->
+                        <div class="manual-only-layer pl-5 pt-1 pb-1">
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                <span>Transparansi Layer Asap</span>
+                                <span id="plume-opacity-val" class="font-mono text-teal-400">65%</span>
+                            </div>
+                            <input type="range" id="plume-opacity-slider" min="10" max="95" value="65" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-teal-500">
+                        </div>
+
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-aod" class="rounded border-slate-600 text-teal-500 focus:ring-0 bg-slate-800">
+                                Batas area kajian AOD
+                            </span>
+                            <span class="w-2.5 h-2.5 rounded-sm bg-purple-500/60 border border-purple-400 inline-block"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Kelompok Layer 3: Analisis Dampak -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+                            <i class="fas fa-users-viewfinder"></i> 3. Layer Analisis Dampak
+                        </span>
+                        <span class="text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">Eksposur</span>
+                    </div>
+                    <div class="space-y-2.5 text-xs">
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-admin-parents" checked class="rounded border-slate-600 text-indigo-500 focus:ring-0 bg-slate-800">
+                                Batas kota/kabupaten
+                            </span>
+                            <span class="flex gap-0.5">
+                                <span class="w-2.5 h-2.5 rounded-sm bg-violet-300/70 border border-violet-400 inline-block"></span>
+                                <span class="w-2.5 h-2.5 rounded-sm bg-[#a3b18a]/70 border border-[#87966e] inline-block"></span>
+                            </span>
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-admin-districts" checked class="rounded border-slate-600 text-indigo-500 focus:ring-0 bg-slate-800">
+                                Batas distrik
+                            </span>
+                            <span class="w-4 border-t border-emerald-700 inline-block"></span>
+                        </label>
+                        <p id="district-status" class="text-[10px] text-slate-500 pl-6" role="status">Memuat batas distrik BIG…</p>
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-facilities" checked class="rounded border-slate-600 text-indigo-500 focus:ring-0 bg-slate-800">
+                                Objek vital skenario manual
+                            </span>
+                            <i class="fas fa-hospital text-rose-400 text-[11px]"></i>
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer group">
+                            <span class="flex items-center gap-2 text-slate-300 group-hover:text-white">
+                                <input type="checkbox" id="layer-osm-facilities" checked class="rounded border-slate-600 text-indigo-500 focus:ring-0 bg-slate-800">
+                                Fasilitas dan permukiman
+                            </span>
+                            <span class="w-2.5 h-2.5 rounded-sm bg-teal-500 border border-teal-200 inline-block"></span>
+                        </label>
+                        <div id="osm-category-filters" class="pl-5 grid grid-cols-2 gap-x-2 gap-y-1.5 text-[11px]">
+                            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="osm-cat-toggle rounded border-slate-600 bg-slate-800" data-osm-cat="school" checked>
+                                <span class="w-4 h-4 rounded-full inline-flex items-center justify-center shrink-0 text-[8px] text-white border border-amber-200/80 shadow-sm" style="background:#d58a32"><i class="fas fa-school"></i></span>
+                                <span>Pendidikan</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="osm-cat-toggle rounded border-slate-600 bg-slate-800" data-osm-cat="health" checked>
+                                <span class="w-4 h-4 rounded-full inline-flex items-center justify-center shrink-0 text-[8px] text-white border border-amber-200/80 shadow-sm" style="background:#c04b5c"><i class="fas fa-hospital"></i></span>
+                                <span>Kesehatan</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="osm-cat-toggle rounded border-slate-600 bg-slate-800" data-osm-cat="airport" checked>
+                                <span class="w-4 h-4 rounded-full inline-flex items-center justify-center shrink-0 text-[8px] text-white border border-amber-200/80 shadow-sm" style="background:#3175ab"><i class="fas fa-plane"></i></span>
+                                <span>Bandara</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white">
+                                <input type="checkbox" class="osm-cat-toggle rounded border-slate-600 bg-slate-800" data-osm-cat="port" checked>
+                                <span class="w-4 h-4 rounded-full inline-flex items-center justify-center shrink-0 text-[8px] text-white border border-amber-200/80 shadow-sm" style="background:#208277"><i class="fas fa-ship"></i></span>
+                                <span>Pelabuhan</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white col-span-2">
+                                <input type="checkbox" class="osm-cat-toggle rounded border-slate-600 bg-slate-800" data-osm-cat="settlement" checked>
+                                <span class="w-4 h-4 rounded-full inline-flex items-center justify-center shrink-0 text-[8px] text-white border border-amber-200/80 shadow-sm" style="background:#817459"><i class="fas fa-home"></i></span>
+                                <span>Permukiman</span>
+                            </label>
+                        </div>
+                        <p id="osm-facility-status" class="text-[10px] text-slate-500 pl-6" role="status">Memuat fasilitas berkoordinat…</p>
+                    </div>
+                </div>
+
+                <!-- Info Box Konteks Papua Barat Daya -->
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-[11px] text-amber-200/90 leading-relaxed">
+                    <div class="font-semibold text-amber-400 mb-1 flex items-center gap-1.5">
+                        <i class="fas fa-info-circle"></i> Catatan Wilayah Studi Sorong
+                    </div>
+                    Geometri kota/kabupaten dan distrik mengikuti batas administrasi BIG. Kotak ilustrasi lama tidak lagi digambar; angka penduduk dan paparan tetap estimasi skenario. Hamparan asap adalah ilustrasi domain sebaran, bukan batas wilayah atau hasil observasi.
+                </div>
+            </div>
+
+            <!-- TAB 2: SIMULASI ON-THE-FLY (NILAI TAMBAH KAK) -->
+            <div id="tab-content-sim" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+                <div class="bg-teal-500/10 border border-teal-500/30 rounded-xl p-3 text-xs text-teal-200">
+                    <p class="font-semibold text-teal-400 mb-1"><i class="fas fa-bolt"></i> Pemodelan Dispersi Real-Time</p>
+                    <p class="text-[11px] text-slate-300">Ubah parameter meteorologi & emisi di bawah, atau <b>klik langsung di peta</b> untuk menambahkan sumber titik api baru.</p>
+                </div>
+
+                <!-- Parameter 1: Arah Angin -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-medium text-slate-300">Arah gerak asap (bearing tujuan)</label>
+                        <span id="wind-dir-display" class="text-xs font-mono font-bold text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded">315° · Angin dari Tenggara · asap menuju Barat Laut</span>
+                    </div>
+                    <input type="range" id="sim-wind-dir" min="0" max="360" value="315" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                    <div class="flex justify-between text-[10px] text-slate-500">
+                        <span>0° (U)</span>
+                        <span>90° (T)</span>
+                        <span>180° (S)</span>
+                        <span>270° (B)</span>
+                        <span>360°</span>
+                    </div>
+                    <p id="wind-direction-description" class="text-[10px] text-slate-400">Angin dari Tenggara · asap menuju Barat Laut. Panah menunjukkan arah gerak asap.</p>
+                </div>
+
+                <!-- Parameter 2: Kecepatan Angin -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-medium text-slate-300">Kecepatan Angin (u)</label>
+                        <span id="wind-speed-display" class="text-xs font-mono font-bold text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded">6.5 m/s</span>
+                    </div>
+                    <input type="range" id="sim-wind-speed" min="1" max="15" step="0.5" value="6.5" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+                    <p class="text-[10px] text-slate-400">Angin kencang memperpanjang jangkauan plume asap hingga ke pesisir Kota Sorong.</p>
+                </div>
+
+                <!-- Parameter 3: Intensitas Emisi (FRP) -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-medium text-slate-300">Faktor Emisi FRP</label>
+                        <span id="frp-mult-display" class="text-xs font-mono font-bold text-orange-400 bg-orange-950 px-2 py-0.5 rounded">1.0x (Normal)</span>
+                    </div>
+                    <input type="range" id="sim-frp-mult" min="0.5" max="2.5" step="0.1" value="1.0" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                    <p class="text-[10px] text-slate-400">Mengubah bobot emisi relatif dan estimasi dampak skenario.</p>
+                </div>
+
+                <!-- Mode Tambah Titik Api -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-200">Tambah Titik Api Interaktif</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="add-fire-mode" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-orange-600"></div>
+                        </label>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Aktifkan tombol di atas lalu klik lokasi mana saja di peta untuk mensimulasikan hotspot baru.</p>
+                    <button id="save-scenario-btn" type="button" class="w-full py-2 px-3 rounded-lg bg-[#8c412c] hover:bg-[#a54e32] text-white text-xs font-semibold shadow transition flex items-center justify-center gap-1.5">
+                        <i class="fas fa-save"></i> Simpan kondisi awal
+                    </button>
+                    <p id="scenario-save-status" class="text-[11px] text-amber-200 leading-snug" role="status">
+                        Belum ada skenario tersimpan. Atur parameter lalu klik Simpan kondisi awal.
+                    </p>
+                    <button id="reset-sim-btn" class="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs font-medium text-slate-300 transition flex items-center justify-center gap-1.5">
+                        <i class="fas fa-undo"></i> Reset ke Data Dasar Kejadian
+                    </button>
+                </div>
+
+                <!-- Impor CSV FIRMS Tambahan (Opsional di Simulasi) -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-200">Impor CSV FIRMS Tambahan</span>
+                        <span class="text-[10px] text-slate-400">Opsional</span>
+                    </div>
+                    <button id="daily-import-btn" type="button" class="w-full py-1.5 px-3 rounded-lg bg-[#8c412c] text-white text-xs font-semibold hover:bg-[#a54e32]">Impor CSV FIRMS (AOI Sorong)</button>
+                    <input id="daily-import-file" type="file" accept=".csv,text/csv" class="hidden">
+                    <p id="daily-import-status" class="text-[10px] text-slate-400 leading-snug" role="status">Data dasar FIRMS sudah dimuat otomatis; gunakan tombol ini hanya jika ingin menambah file CSV baru.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== 3. CENTER MAP CANVAS + BOTTOM TIME SLIDER ==================== -->
+        <main class="flex-1 flex flex-col relative h-full">
+            <!-- Map Container -->
+            <div id="map" class="flex-1 w-full h-full z-10 bg-slate-950"></div>
+
+            <!-- Toast Notification (Pengganti alert) -->
+            <div id="toast-msg" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 border border-teal-500/50 text-teal-300 px-4 py-2 rounded-full text-xs font-medium shadow-xl flex items-center gap-2 transition-all">
+                <i class="fas fa-check-circle text-teal-400"></i>
+                <span id="toast-text">Simulasi diperbarui</span>
+            </div>
+
+            <!-- Compass / North Arrow Overlay (Kiri Atas di bawah zoom) -->
+            <div class="absolute top-2 right-3 z-20 bg-slate-900/85 backdrop-blur border border-slate-700/80 w-10 h-10 rounded-full flex items-center justify-center shadow-lg pointer-events-none" title="Arah Utara">
+                <div class="text-center leading-none">
+                    <div class="text-[9px] font-bold text-red-500">U</div>
+                    <i class="fas fa-compass text-slate-300 text-sm"></i>
+                </div>
+            </div>
+
+            <!-- Koordinat Kursor Real-Time (Kiri Bawah di atas Skala Garis & Time Slider) -->
+            <div class="absolute bottom-36 left-3 z-20 bg-slate-900/85 backdrop-blur border border-slate-700/80 px-3 py-1.5 rounded-lg text-[11px] font-mono text-slate-300 shadow-lg pointer-events-none">
+                <i class="fas fa-crosshairs text-teal-400 mr-1.5"></i>
+                <span id="cursor-coords">-0.9450°, 131.3150°</span>
+            </div>
+
+            <!-- Legenda peta ringkas (Kanan Bawah di atas Time Slider) -->
+            <div class="absolute bottom-24 right-3 z-20 bg-slate-900/90 backdrop-blur border border-slate-700/80 p-2.5 rounded-xl shadow-xl w-[205px] max-h-[65%] overflow-y-auto">
+                <div class="border-b border-slate-700 pb-2 mb-2">
+                    <div class="text-[10px] font-semibold text-amber-200 mb-1">Legenda</div>
+                    <div class="space-y-1 text-[9px] text-slate-300">
+                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-violet-300/70 border-2 border-violet-500 inline-block"></span>Kota Sorong</div>
+                        <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm bg-[#a3b18a]/70 border-2 border-[#74835b] inline-block"></span>Kabupaten Sorong</div>
+                        <div class="flex items-center gap-2"><span class="w-4 border-t border-emerald-400 inline-block"></span>Batas Distrik (zoom ≥ 11)</div>
+                        <div class="flex items-center gap-2"><span class="w-3 h-2.5 rounded-sm bg-purple-500/20 border border-dashed border-purple-400 inline-block"></span>Batas area kajian AOD</div>
+                    </div>
+                    <p id="admin-parent-status" class="hidden text-[9px] text-amber-200 mt-1" role="status"></p>
+                </div>
+                <div id="manual-plume-legend">
+                    <div class="text-[10px] font-bold text-slate-200 mb-1">Sebaran Asap (Relatif)</div>
+                    <div class="daily-smoke-gradient h-2.5 rounded border border-white/30"></div>
+                    <div class="flex justify-between text-[9px] text-slate-300 mt-1"><span>Rendah</span><span>Tinggi</span></div>
+                </div>
+                <div id="daily-plume-legend" class="hidden">
+                    <div class="text-[10px] font-semibold text-slate-100 mb-1">Sebaran Asap (Relatif)</div>
+                    <div class="daily-smoke-gradient h-2.5 rounded border border-white/30"></div>
+                    <div class="flex justify-between text-[9px] text-slate-300 mt-1"><span>Rendah</span><span>Tinggi</span></div>
+                </div>
+                <div id="daily-hysplit-legend" class="hidden">
+                    <div class="text-[10px] font-semibold text-slate-100 mb-1">Sebaran Asap HYSPLIT (Relatif)</div>
+                    <div class="daily-smoke-gradient h-2.5 rounded border border-white/30"></div>
+                    <div class="flex justify-between text-[9px] text-slate-200 mt-1">
+                        <span>Rendah</span>
+                        <span>Tinggi</span>
+                    </div>
+                    <p id="hysplit-legend-period" class="text-[8.5px] text-amber-300/90 mt-1">Periode: Rata-rata 24 jam WIT</p>
+                    <div class="flex items-center justify-between gap-2 mt-1">
+                        <details>
+                            <summary class="text-[8.5px] text-slate-400 hover:text-white cursor-pointer select-none">Detail nilai</summary>
+                            <div class="mt-1 text-[8px] text-slate-300 space-y-0.5 bg-slate-950/70 rounded p-1.5 border border-slate-700/60">
+                                <div><span id="hysplit-scale-min">0</span> <span id="hysplit-scale-unit"></span> – <span id="hysplit-scale-max">0</span> <span id="hysplit-scale-unit-end"></span></div>
+                                <p id="hysplit-legend-note" class="text-slate-400">NoData transparan · skala bersama.</p>
+                            </div>
+                        </details>
+                        <button id="open-pm25-ref-btn" type="button" class="text-[8.5px] text-cyan-300 hover:text-cyan-200 underline font-medium shrink-0">
+                            Acuan PM2,5
+                        </button>
+                    </div>
+                </div>
+                <div id="daily-hysplit-empty-legend" class="hidden">
+                    <div class="text-[10px] font-semibold text-slate-100">Model HYSPLIT</div>
+                    <p class="text-[9px] text-slate-400 mt-0.5">Belum ada raster untuk tanggal ini.</p>
+                </div>
+            </div>
+
+            <!-- ==================== FOOTER: TIME SLIDER ==================== -->
+            <div id="manual-timebar" class="h-16 bg-slate-900/95 border-t border-slate-800 px-4 flex items-center gap-4 z-20 shrink-0">
+                <button id="play-time-btn" class="w-9 h-9 rounded-full bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center shadow-md transition shrink-0" title="Putar Dinamika Temporal">
+                    <i id="play-icon" class="fas fa-play text-xs ml-0.5"></i>
+                </button>
+                
+                <div class="flex-1 flex flex-col justify-center">
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+                            <i class="far fa-clock text-teal-400"></i>
+                            <span id="time-label">Hari ke-3 • Pukul 14:00 WIT (Angin Laut Menguat)</span>
+                        </span>
+                        <span class="text-[11px] text-slate-400 hidden sm:inline">Periode Kejadian Karhutla Kemarau</span>
+                    </div>
+                    <input type="range" id="time-slider" min="0" max="6" value="3" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-teal-500">
+                </div>
+                <select id="manual-speed-select" aria-label="Kecepatan animasi" class="bg-slate-800 border border-slate-700 text-slate-200 text-[11px] rounded-lg px-2 py-1.5 focus:outline-none">
+                    <option value="0.5">0.5x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="2">2x</option>
+                </select>
+            </div>
+            <div id="daily-timebar" class="hidden min-h-20 bg-slate-900/95 border-t border-slate-800 px-3 sm:px-4 py-2 z-20 shrink-0">
+                <div class="flex items-center justify-between gap-2 text-[10px] text-amber-200 mb-1">
+                    <span class="font-semibold">Periode kajian karhutla · 21 September–15 Oktober 2026</span>
+                    <div class="flex items-center gap-2">
+                        <select id="daily-speed-select" aria-label="Kecepatan animasi harian" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-slate-100">
+                            <option value="0.5" selected>0.5x</option>
+                            <option value="1">1x</option>
+                            <option value="2">2x</option>
+                        </select>
+                        <label class="flex items-center gap-1.5 text-slate-300">
+                            <span class="sr-only">Tanggal WIT</span>
+                            <input id="daily-date-picker" type="date" min="2026-09-21" max="2026-10-15" value="2026-09-21" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-slate-100">
+                        </label>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="daily-prev-btn" type="button" class="px-2 py-1.5 rounded bg-slate-800 border border-slate-700 text-slate-100 text-[10px] hover:bg-slate-700" aria-label="Tanggal sebelumnya">Sebelumnya</button>
+                    <button id="daily-play-btn" type="button" class="min-w-20 px-2.5 py-1.5 rounded bg-[#8c412c] text-white text-[10px] font-semibold hover:bg-[#a54e32]" aria-label="Putar perkembangan harian">Play</button>
+                    <button id="daily-next-btn" type="button" class="px-2 py-1.5 rounded bg-slate-800 border border-slate-700 text-slate-100 text-[10px] hover:bg-slate-700" aria-label="Tanggal berikutnya">Berikutnya</button>
+                    <div class="flex-1 min-w-20">
+                        <div id="daily-date-label" class="text-[10px] text-slate-200 text-center mb-1">21 September 2026 · Hari 1 dari 25</div>
+                        <input id="daily-date-slider" type="range" min="0" max="24" step="1" value="0" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-orange-500" aria-label="Pilih hari perkembangan">
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== 4. RIGHT SIDEBAR (DASHBOARD STATISTIK DAMPAK) ==================== -->
+        <aside id="right-sidebar" class="w-80 sm:w-96 bg-slate-900/95 backdrop-blur-md border-l border-slate-800 flex flex-col z-20 transition-all duration-300 hidden xl:flex absolute right-0 xl:relative h-full">
+            <div class="p-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <h2 id="right-sidebar-title" class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                    <i class="fas fa-chart-pie text-teal-400"></i> Ringkasan Analisis Dampak
+                </h2>
+                <button id="close-right-sidebar" class="xl:hidden text-slate-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div id="manual-analysis-content" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- KPI Cards Grid -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <!-- KPI 1: Penduduk Terpapar -->
+                    <div class="bg-slate-850 border border-slate-800 rounded-xl p-3">
+                        <div class="text-[10px] text-slate-400 font-medium mb-1">Penduduk Terpapar (>55 µg/m³)</div>
+                        <div id="kpi-pop" class="text-lg font-bold text-orange-400">84.250</div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Jiwa di zona Tidak Sehat</div>
+                    </div>
+
+                    <!-- KPI 2: Visibilitas Bandara DEO -->
+                    <div class="bg-slate-850 border border-slate-800 rounded-xl p-3">
+                        <div class="text-[10px] text-slate-400 font-medium mb-1">Bandara Domine Eduard Osok</div>
+                        <div id="kpi-airport" class="text-sm font-bold text-amber-400 mt-0.5">WASPADA (2.8 km)</div>
+                        <div id="kpi-airport-pm" class="text-[10px] text-slate-400 mt-0.5">PM2.5: 92 µg/m³</div>
+                    </div>
+
+                    <!-- KPI 3: Faskes Terdampak -->
+                    <div class="bg-slate-850 border border-slate-800 rounded-xl p-3">
+                        <div class="text-[10px] text-slate-400 font-medium mb-1">Fasilitas Kesehatan</div>
+                        <div id="kpi-health" class="text-lg font-bold text-rose-400">4 <span class="text-xs font-normal text-slate-400">/ 6 Unit</span></div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">RSUD & Puskesmas terpapar</div>
+                    </div>
+
+                    <!-- KPI 4: Sekolah Terdampak -->
+                    <div class="bg-slate-850 border border-slate-800 rounded-xl p-3">
+                        <div class="text-[10px] text-slate-400 font-medium mb-1">Fasilitas Pendidikan</div>
+                        <div id="kpi-school" class="text-lg font-bold text-yellow-400">18 <span class="text-xs font-normal text-slate-400">Sekolah</span></div>
+                        <div class="text-[10px] text-slate-500 mt-0.5">Rekomendasi belajar daring</div>
+                    </div>
+                </div>
+
+                <!-- Grafik Batang Konsentrasi PM2.5 per Distrik -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-semibold text-slate-200">Estimasi PM2.5 Tertinggi per Distrik</h3>
+                        <span class="text-[10px] text-slate-400">µg/m³</span>
+                    </div>
+                    <div class="h-44 w-full">
+                        <canvas id="districtChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Tabel Daftar Objek Vital & Status Kualitas Udara -->
+                <div class="bg-slate-850 border border-slate-800 rounded-xl p-3.5">
+                    <h3 class="text-xs font-semibold text-slate-200 mb-2.5">Status Objek Vital & Infrastruktur</h3>
+                    <div id="vital-list" class="space-y-2 text-xs max-h-44 overflow-y-auto pr-1">
+                        <!-- Diisi dinamis oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Tombol Unduh Hasil Model (GeoJSON) -->
+                <div class="pt-1">
+                    <button id="export-geojson-btn" class="w-full py-2.5 px-4 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-teal-900/30 transition flex items-center justify-center gap-2">
+                        <i class="fas fa-download"></i> Unduh poligon skenario ilustratif (GeoJSON)
+                    </button>
+                </div>
+            </div>
+            <div id="daily-analysis-content" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+                <section class="bg-slate-850 border border-slate-800 rounded-xl p-3.5">
+                    <h3 class="text-xs font-semibold text-amber-200 mb-2">Ringkasan Kondisi Tanggal Terpilih</h3>
+                    <p id="daily-summary-date" class="text-[11px] text-slate-300"></p>
+                    <p id="daily-summary-region" class="text-[11px] text-slate-300 mt-1"></p>
+                    <p id="daily-summary-source" class="text-[10px] text-slate-400 mt-2"></p>
+                </section>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-slate-850 border border-slate-800 rounded-xl p-3">
+                        <div class="text-[10px] text-slate-400 mb-1">Kota Sorong</div>
+                        <div id="daily-city-count" class="text-sm font-bold text-violet-200">Data hotspot belum tersedia</div>
+                    </div>
+                    <div class="bg-slate-850 border border-slate-800 rounded-xl p-3">
+                        <div class="text-[10px] text-slate-400 mb-1">Kabupaten Sorong</div>
+                        <div id="daily-county-count" class="text-sm font-bold text-emerald-200">Data hotspot belum tersedia</div>
+                    </div>
+                </div>
+                <section class="bg-slate-850 border border-slate-800 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 id="daily-chart-title" class="text-xs font-semibold text-slate-200">Deteksi hotspot · hari terpilih</h3>
+                        <span class="text-[10px] text-slate-400">rekaman</span>
+                    </div>
+                    <div class="h-40 w-full"><canvas id="dailyChart"></canvas></div>
+                    <p class="text-[9px] text-slate-400 mt-2">Angka adalah rekaman dalam berkas, bukan konfirmasi cakupan satelit atau jumlah kejadian sebenarnya.</p>
+                </section>
+                <section id="daily-wind-legend" class="bg-slate-850 border border-slate-800 rounded-xl p-3.5">
+                    <h3 class="text-xs font-semibold text-cyan-300 mb-1.5">Aliran Angin Regional · ERA5</h3>
+                    <div class="flex items-start gap-2 text-[11px] text-slate-200">
+                        <i id="daily-wind-legend-arrow" class="fas fa-arrow-up hidden inline-block text-cyan-300 mt-0.5" aria-hidden="true"></i>
+                        <span id="daily-wind-legend-status">Data angin belum tersedia untuk tanggal ini.</span>
+                    </div>
+                    <p class="text-[9px] text-slate-400 mt-1.5">Garis sian bergerak searah tujuan angin (angin regional seragam ERA5 pada jam WIT tercantum).</p>
+                </section>
+                <section id="daily-impact-panel" class="bg-slate-850 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-bold text-amber-200">Analisis Dampak</h3>
+                        <span id="daily-exposure-period-note" class="hidden text-[10px] text-amber-300 font-medium">Ringkasan harian</span>
+                    </div>
+                    <p id="daily-impact-meta" class="text-[10px] text-slate-400 leading-snug">Memuat tanggal &amp; wilayah…</p>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-slate-900/70 border border-slate-700/70 rounded-lg p-2">
+                            <div class="text-[10px] text-slate-400">Penduduk Terpapar</div>
+                            <div id="daily-exposed-pop" class="text-sm font-bold text-orange-300 mt-0.5">-</div>
+                        </div>
+                        <div class="bg-slate-900/70 border border-slate-700/70 rounded-lg p-2">
+                            <div class="text-[10px] text-slate-400">Fasilitas &amp; permukiman dalam zona</div>
+                            <div id="daily-exposed-fac" class="text-sm font-bold text-amber-300 mt-0.5">-</div>
+                        </div>
+                    </div>
+
+                    <table class="w-full text-[10px] text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-slate-400">
+                                <th class="py-1 pr-2 font-semibold">Kelas Paparan</th>
+                                <th class="py-1 px-2 font-semibold text-right">Penduduk</th>
+                                <th class="py-1 pl-2 font-semibold text-right">Distrik</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daily-exposure-tier-body" class="divide-y divide-slate-800 text-slate-200">
+                            <tr><td class="py-1 pr-2">Ringan</td><td class="py-1 px-2 text-right font-mono">-</td><td class="py-1 pl-2 text-right font-mono">-</td></tr>
+                            <tr><td class="py-1 pr-2">Sedang</td><td class="py-1 px-2 text-right font-mono">-</td><td class="py-1 pl-2 text-right font-mono">-</td></tr>
+                            <tr><td class="py-1 pr-2">Tinggi</td><td class="py-1 px-2 text-right font-mono">-</td><td class="py-1 pl-2 text-right font-mono">-</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div id="daily-exposure-list" class="space-y-1 text-[10px] max-h-36 overflow-y-auto pr-1 text-slate-200"></div>
+                    <div id="daily-facility-zone-summary" class="text-[10px] text-slate-300 border-t border-slate-800 pt-2"></div>
+                    <p id="daily-model-status" class="text-[10px] text-amber-200/90"></p>
+                    <p id="daily-facility-status" class="hidden"></p>
+                </section>
+                <div class="grid grid-cols-1 gap-2">
+                    <button id="daily-report-pdf-btn" type="button" class="w-full py-2.5 px-4 bg-teal-700 hover:bg-teal-600 text-white font-semibold text-xs rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fas fa-file-pdf"></i> Unduh Laporan Analisis (PDF)
+                    </button>
+                    <button id="daily-export-btn" type="button" class="w-full py-2 px-4 bg-[#8c412c] hover:bg-[#a54e32] text-white font-semibold text-xs rounded-xl transition">
+                        Unduh hotspot harian (GeoJSON)
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== MODAL: METODOLOGI & KETIDAKPASTIAN ==================== -->
+    <div id="methodology-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-white">Metodologi</h3>
+                        <p class="text-[11px] text-slate-400">Alur Pemodelan Asap Karhutla · GD4103 PjBL SIG 2026 (Kota &amp; Kab. Sorong)</p>
+                    </div>
+                </div>
+                <button id="close-methodology-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Tutup Metodologi">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="px-5 py-2.5 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">1. Data</span>
+                <span class="text-slate-500">→</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-orange-300 border border-slate-700">2. Pemodelan asap</span>
+                <span class="text-slate-500">→</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-purple-300 border border-slate-700">3. Validasi</span>
+                <span class="text-slate-500">→</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-teal-300 border border-slate-700">4. Analisis paparan</span>
+                <span class="text-slate-500">→</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">5. Penyajian di WebGIS</span>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-3 text-xs text-slate-300 leading-relaxed">
+                <!-- 1. Data dan Sumber -->
+                <details open class="bg-slate-950/50 border border-slate-800 rounded-xl p-3.5">
+                    <summary class="font-bold text-teal-400 cursor-pointer select-none">1. Data dan Sumber (Wilayah: Kota &amp; Kab. Sorong · 21 Sep – 15 Okt 2026 WIT)</summary>
+                    <div class="mt-2.5 space-y-2 text-slate-300">
+                        <p>Seluruh analisis memakai waktu lokal <b>WIT (UTC + 9 jam)</b> pada wilayah kajian Kota Sorong (<code>96.71</code>) dan Kabupaten Sorong (<code>96.01</code>):</p>
+                        <ul class="list-disc pl-4 space-y-1 text-slate-300">
+                            <li><b>Sumber api (NASA FIRMS VIIRS 375 m):</b> <code>hotspots-firms.csv</code> berisi <b>2.096 deteksi</b> valid dalam periode kajian (<b>134 titik</b> di dalam AOI Sorong). Kolom koordinat, waktu (<code>acq_date</code>/<code>acq_time</code>), dan <b>FRP</b> dipakai sebagai sumber emisi.</li>
+                            <li><b>Meteorologi HYSPLIT (NOAA GDAS1 1°):</b> Model dispersi membaca 6 berkas mingguan berurutan (<code>gdas1.sep26.w3</code> s.d. <code>gdas1.oct26.w3</code>) saat dijalankan di komputer.</li>
+                            <li><b>Visualisasi aliran angin (Open-Meteo ERA5):</b> Berkas <code>wind.json</code> (25 rekaman harian pukul <b>14:00 WIT</b>) dipakai khusus untuk animasi aliran angin dan ilustrasi harian di WebGIS—terpisah dari GDAS1 milik HYSPLIT.</li>
+                            <li><b>Pembanding aerosol &amp; reseptor dampak:</b> Referensi domain <b>MODIS MAIAC AOD</b> (<code>MCD19A2.061</code>, 1 km), batas administrasi <b>BIG RBI</b> (39 distrik, EPSG:4326), penduduk <b>WorldPop 100 m</b> (diagregasi per distrik), serta layer fasilitas pendidikan, kesehatan, bandara, pelabuhan, dan permukiman (<code>fasilitas-sorong.geojson</code>).</li>
+                        </ul>
+                        <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2.5 py-1.5">
+                            <b>Status Bobot AHP (CR = 0,011):</b> Bobot awal AHP yang tercantum di materi presentasi masih sebatas kajian awal dan <b>belum diimplementasikan</b> sebagai indeks atau layer di WebGIS (bukan rumus dispersi HYSPLIT).
+                        </p>
+                    </div>
+                </details>
+
+                <!-- 2. Cara Membuat Peta HYSPLIT -->
+                <details class="bg-slate-950/50 border border-slate-800 rounded-xl p-3.5">
+                    <summary class="font-bold text-orange-300 cursor-pointer select-none">2. Cara Membuat Peta HYSPLIT (Model Historis)</summary>
+                    <div class="mt-2.5 space-y-2">
+                        <p>Skrip <code>run_hysplit_25hari.py</code> menjalankan <code>hycs_std.exe</code> selama <b>603 jam</b> (20 Sep 2026 21:00 WIT – 16 Okt 2026 00:00 WIT) untuk 134 titik VIIRS di dalam AOI Sorong.</p>
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Pelepasan emisi:</b> Setiap hotspot dilepas dari ketinggian <b>100 m AGL</b> selama <b>3 jam</b> dengan laju emisi proporsional <code>max(1.0, FRP)</code> (relatif) dan usia partikel maksimum <b><code>khmax = 72</code> jam</b>.</li>
+                            <li><b>Peta harian vs Animasi sebaran asap:</b> Keluaran per 3 jam WIT menjadi frame <code>anim_YYYY-MM-DD_HHMM.png</code> (saat checkbox <b>Animasi sebaran asap</b> dicentang), sedangkan peta harian (<code>hysplit_harian_YYYY-MM-DD.png</code>) adalah <b>rata-rata</b> dari seluruh interval pada tanggal itu.</li>
+                            <li><b>Arti warna &amp; contoh tanggal:</b> Warna kuning (tipis) → jingga (sedang) → merah (pekat) memakai skala logaritmik bersama <code>2,13×10⁻¹³</code> – <code>1,69852×10⁻¹⁰</code> (sebaran asap relatif, NoData transparan). Coba buka tanggal <b>1 Oktober 2026</b> (8/8 interval lengkap) atau <b>2 Oktober 2026</b> (memiliki pilihan uji 1 titik vs semua titik AOI).</li>
+                        </ul>
+                        <p class="text-[11px] text-slate-400 bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                            <b>Keterbatasan:</b> Sebagian tanggal hanya memiliki frame parsial (mis. <b>21 September 2026</b> hanya 7/8 interval, celah <code>00:00 WIT</code>) atau hanya peta harian tanpa frame animasi (mis. <b>12–15 Oktober 2026</b>).
+                        </p>
+                        <details class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5">
+                            <summary class="text-[11px] font-semibold text-teal-300 cursor-pointer">Lihat perhitungan rata-rata grid HYSPLIT</summary>
+                            <div class="mt-1.5 text-[11px] space-y-1 text-slate-300">
+                                <p class="font-mono bg-slate-950 px-2 py-1 rounded">C_harian(r, c) = (1 / N) · Σ C_k(r, c)</p>
+                                <p><code>C_k(r, c)</code>: nilai keluaran HYSPLIT (unit/m³ relatif) pada sel grid <code>0,02° × 0,02°</code> interval ke-<code>k</code> dalam tanggal WIT yang sama; <code>N</code>: jumlah interval WIT (umumnya <code>N = 8</code> untuk cakupan penuh 24 jam). Digunakan untuk menghasilkan PNG pada <code>hysplit/manifest.json</code>.</p>
+                            </div>
+                        </details>
+                    </div>
+                </details>
+
+                <!-- 3. Cara Kerja Simulasi Skenario -->
+                <details class="bg-slate-950/50 border border-slate-800 rounded-xl p-3.5">
+                    <summary class="font-bold text-amber-300 cursor-pointer select-none">3. Cara Kerja Simulasi Skenario (Ilustratif On-the-Fly)</summary>
+                    <div class="mt-2.5 space-y-2">
+                        <p><b>Berbeda dari HYSPLIT historis</b>, mode <b>Simulasi Skenario</b> adalah model ilustratif real-time di browser untuk menguji skenario “bagaimana jika” selama 6 hari. Pengguna memilih sumber api di peta, arah tujuan angin (<code>0°</code> Utara, <code>90°</code> Timur), kecepatan angin <code>u</code> (m/s), dan faktor emisi <code>frpMult</code>, lalu menekan <b>Simpan kondisi awal</b> dan <b>Play</b>.</p>
+                        <p class="text-[11px] text-slate-400 bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                            <b>Keterbatasan:</b> Simulasi ini memakai angin seragam 2D dan tidak memodelkan turbulensi vertikal, lapisan batas atmosfer (PBL), maupun efek topografi lokal Sorong.
+                        </p>
+                        <details class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5">
+                            <summary class="text-[11px] font-semibold text-teal-300 cursor-pointer">Lihat perhitungan Gaussian 2D di WebGIS</summary>
+                            <div class="mt-1.5 text-[11px] space-y-1.5 text-slate-300">
+                                <p class="font-mono bg-slate-950 px-2 py-1 rounded">maxReach = (8 + 2,4 · u) · frontFrac &nbsp;[km]</p>
+                                <p class="font-mono bg-slate-950 px-2 py-1 rounded">σ_y = 1,2 + d_eff · (0,28 − 0,008 · u) &nbsp;[km]</p>
+                                <p class="font-mono bg-slate-950 px-2 py-1 rounded">C = ((FRP · frpMult · 16) / (0,6·u + 1,5)) · exp(−0,07·d_eff) · exp(−y² / (2·σ_y²))</p>
+                                <p class="font-mono bg-slate-950 px-2 py-1 rounded">PM2,5_ilustratif = min(480, round(12 + Σ C)) &nbsp;[µg/m³ ilustratif]</p>
+                                <p><b>Keterangan:</b> <code>u</code> = kecepatan angin (m/s), <code>frontFrac</code> = progres waktu Play (0,16–1,0), <code>d_eff</code> = jarak searah angin (km), <code>y</code> = jarak tegak lurus sumbu angin (km), <code>FRP</code> = daya radiasi api (MW), <code>frpMult</code> = pengali emisi skenario. Dipakai di fungsi <code>plumeContributionAtPoint()</code> pada <code>interaksi.js</code> untuk merender kanvas asap dan status objek vital skenario.</p>
+                            </div>
+                        </details>
+                    </div>
+                </details>
+
+                <!-- 4. Validasi dengan Pengamatan -->
+                <details class="bg-slate-950/50 border border-slate-800 rounded-xl p-3.5">
+                    <summary class="font-bold text-purple-300 cursor-pointer select-none">4. Validasi dengan Pengamatan</summary>
+                    <div class="mt-2.5 space-y-2">
+                        <ul class="list-disc pl-4 space-y-1">
+                            <li><b>Layer AOD MODIS MAIAC (<code>MCD19A2.061</code>):</b> Saat ini di WebGIS baru menampilkan <b>batas domain referensi AOI</b> (poligon ungu putus-putus) sebagai penanda cakupan produk 1 km harian—<b>belum</b> menampilkan nilai raster piksel AOD atau perbandingan statistik langsung di layar.</li>
+                            <li><b>PM2,5 permukaan, korelasi, RMSE, &amp; bias:</b> Belum dihitung di WebGIS (masih berstatus <b>rencana validasi lanjutan</b>) karena stasiun pemantau kualitas udara permukaan (ISPU/AQMS) di Papua Barat Daya sangat terbatas.</li>
+                        </ul>
+                        <p class="text-[11px] text-slate-400 bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                            <b>Keterbatasan:</b> Piksel AOD satelit rentan tertutup awan konvektif tebal di pesisir Sorong; oleh karena itu hasil HYSPLIT saat ini disajikan sebagai sebaran relatif dan <b>belum diklaim tervalidasi kuantitatif</b> terhadap pengukuran stasiun permukaan.
+                        </p>
+                    </div>
+                </details>
+
+                <!-- 5. Cara Menghitung Potensi Paparan -->
+                <details class="bg-slate-950/50 border border-slate-800 rounded-xl p-3.5">
+                    <summary class="font-bold text-cyan-300 cursor-pointer select-none">5. Cara Menghitung Potensi Paparan (Panel Kanan &amp; PDF)</summary>
+                    <div class="mt-2.5 space-y-2">
+                        <p>Angka pada panel kanan berasal dari irisan antara lapisan asap aktif (<b>raster HYSPLIT</b> pada mode harian/animasi, atau <b>zona simulasi ilustratif</b> pada mode skenario) dengan data penduduk <b>WorldPop 100 m</b> per distrik BIG dan titik fasilitas.</p>
+                        <div class="text-[11px] bg-teal-500/10 border border-teal-500/25 rounded-lg px-3 py-2 text-teal-100">
+                            <b>Contoh siap cek saat presentasi:</b> Pilih mode <b>Sebaran Harian</b> → tanggal <b>24 September 2026</b> → wilayah <b>Kota Sorong</b> → layer <b>Hasil HYSPLIT</b> (animasi mati). Panel kanan &amp; laporan PDF menampilkan <b>79.168 jiwa</b> penduduk berpotensi terpapar dan <b>142 lokasi</b> fasilitas terdampak (44 pendidikan, 71 kesehatan, 1 bandara, 8 pelabuhan, 18 permukiman).
+                        </div>
+                        <details class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5">
+                            <summary class="text-[11px] font-semibold text-teal-300 cursor-pointer">Lihat perhitungan skor paparan penduduk &amp; fasilitas</summary>
+                            <div class="mt-1.5 text-[11px] space-y-1.5 text-slate-300">
+                                <p class="font-mono bg-slate-950 px-2 py-1 rounded">score_HYSPLIT = (maxAlpha_3x3 / 255) · 240 &nbsp;(jika maxAlpha &gt; 10)</p>
+                                <p class="font-mono bg-slate-950 px-2 py-1 rounded">Penduduk_distrik = round(Pop_WorldPop · rasio_zona)</p>
+                                <p><b>Ambang distrik (mode Harian):</b> <code>score &gt; 140</code> → rasio <code>65%</code> (Tinggi); <code>&gt; 45</code> → <code>30%</code> (Sedang); <code>&gt; 15</code> → <code>10%</code> (Ringan). Pada mode <b>Simulasi Skenario</b> dipakai ambang PM2,5 ilustratif: <code>&gt; 150</code> (<code>65%</code>), <code>&gt; 55</code> (<code>30%</code>), <code>&gt; 45</code> (<code>12%</code>).</p>
+                                <p><b>Hitungan fasilitas:</b> Setiap fasilitas pada wilayah terpilih dihitung terdampak jika <code>score &gt; 15</code> (pada raster HYSPLIT) atau <code>score &gt; 45</code> (pada simulasi ilustratif).</p>
+                            </div>
+                        </details>
+                    </div>
+                </details>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 flex justify-end">
+                <button id="close-methodology-btn-2" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold rounded-lg transition">
+                    Kembali ke Peta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: ACUAN PM2,5 (PERMEN LHK 14/2020) ==================== -->
+    <div id="pm25-ref-modal" class="hidden fixed inset-0 z-50 bg-[#1c0b14]/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#351626] border border-[#7c3d59] rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="p-4 bg-[#421e30] border-b border-[#6b344d] flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-sm text-[#fff4dd]">Kategori PM2,5 · Rata-rata 24 jam</h3>
+                    <p class="text-[11px] text-[#f4cba5]">Acuan Indeks Standar Pencemar Udara (ISPU)</p>
+                </div>
+                <button id="close-pm25-ref-btn" type="button" class="p-1.5 rounded-lg text-[#f4cba5] hover:text-white hover:bg-[#5a2b3f]" aria-label="Tutup acuan PM2,5">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-3 text-xs text-[#fff4dd]">
+                <p class="text-[11px] text-[#fff4dd] bg-[#4a2135] border border-[#df9f64]/45 rounded-lg p-2.5 leading-relaxed">
+                    Peta ini menunjukkan intensitas relatif hasil model. Tabel berikut adalah acuan untuk konsentrasi PM2,5 rata-rata 24 jam.
+                </p>
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-[#6b344d] text-[#f4cba5]">
+                            <th class="py-2 pr-3 font-semibold">Kategori ISPU</th>
+                            <th class="py-2 pl-3 font-semibold text-right">Konsentrasi PM2,5 (µg/m³)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#5a2b3f]">
+                        <tr><td class="py-2 pr-3 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Baik</td><td class="py-2 pl-3 text-right font-mono">0–15,5</td></tr>
+                        <tr><td class="py-2 pr-3 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>Sedang</td><td class="py-2 pl-3 text-right font-mono">15,6–55,4</td></tr>
+                        <tr><td class="py-2 pr-3 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Tidak Sehat</td><td class="py-2 pl-3 text-right font-mono">55,5–150,4</td></tr>
+                        <tr><td class="py-2 pr-3 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span>Sangat Tidak Sehat</td><td class="py-2 pl-3 text-right font-mono">150,5–250,4</td></tr>
+                        <tr><td class="py-2 pr-3 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-950 border border-slate-400 inline-block"></span>Berbahaya</td><td class="py-2 pl-3 text-right font-mono">≥250,5</td></tr>
+                    </tbody>
+                </table>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Sumber resmi: Lampiran I Permen LHK No. 14 Tahun 2020 —
+                    <a href="https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020" target="_blank" rel="noopener noreferrer" class="underline text-cyan-300 hover:text-cyan-200 break-all">
+                        https://peraturan.bpk.go.id/Details/163466/permen-lhk-no-14-tahun-2020
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script src="data-skenario.js"></script>
+    <script src="data-batas.js"></script>
+    <script src="interaksi.js"></script>
+</body>
+</html>
